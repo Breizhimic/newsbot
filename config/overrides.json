@@ -1,0 +1,44 @@
+{
+  "categories": {
+    "golf": {
+      "enabled": true,
+      "max_items": 6,
+      "min_score": 0.5
+    },
+    "jeux_video": {
+      "enabled": true,
+      "max_items": 8,
+      "min_score": 0.52
+    },
+    "manga_anime": {
+      "enabled": true,
+      "max_items": 8,
+      "min_score": 0.52
+    },
+    "sciences": {
+      "enabled": true,
+      "max_items": 8,
+      "min_score": 0.52
+    },
+    "tech_ia": {
+      "enabled": true,
+      "max_items": 12,
+      "min_score": 0.52
+    }
+  },
+  "settings": {
+    "delivery": {
+      "frequency": "every_3_days",
+      "hour": "20:00",
+      "weekday": "sunday",
+      "weekly_recap": true
+    },
+    "digest": {
+      "max_items_per_source": 3,
+      "max_items_total": 40
+    },
+    "weekly": {
+      "max_items_total": 25
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# NewsBot - dependances Python
+# Volontairement minimal : pas de torch, pas de sentence-transformers.
+# Les embeddings et le resume passent par Ollama, deja installe sur la
+# machine, ce qui evite ~2.5 Go de dependances et une seconde copie des
+# modeles. Tout le reste (SQLite, SMTP, HTML) est dans la stdlib.
+
+feedparser>=6.0.11      # parsing RSS / Atom, tolerant aux flux malformes
+requests>=2.31.0        # HTTP avec timeouts et reessais
+PyYAML>=6.0             # fichiers de configuration
+python-dateutil>=2.8.2  # dependance de feedparser pour les dates exotiques

@@ -1,0 +1,22 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets et réglages locaux
+.env
+.env.*
+!.env.example
+
+# Sorties et journaux
+logs/
+*.log
+data/
+exports/
+
+# Outils
+.claude/
+.vscode/
+.idea/

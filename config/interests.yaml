@@ -1,0 +1,261 @@
+# ============================================================
+#  NewsBot - centres d'interet
+#  C'est CE fichier qui pilote le filtrage. Pour affiner ta
+#  veille, tu touches ici, jamais au code.
+#
+#  profile   : phrases decrivant ce qui t'interesse. Elles sont
+#              transformees en vecteurs (bge-m3) et comparees a
+#              chaque article. C'est le filtre "semantique".
+#  boost     : mots-cles -> poids. Filtre lexical, complementaire.
+#  exclude   : si present dans le titre/resume, l'item est jete
+#              quel que soit son score.
+#  min_score : seuil de retenue (0..1) propre a la categorie.
+#  max_items : nb max d'items de cette categorie dans le digest.
+# ============================================================
+
+categories:
+
+  - id: tech_ia
+    label: "Tech, IA & dev"
+    emoji: "\U0001F916"
+    order: 1
+    min_score: 0.52
+    max_items: 12
+    profile:
+      - "Nouveaux modeles de langage, LLM, intelligence artificielle generative, agents IA"
+      - "Recherche en machine learning, architectures de reseaux de neurones, entrainement et inference"
+      - "Outils pour developpeurs, frameworks, langages de programmation, projets open source"
+      - "Sorties de logiciels, bibliotheques Python, infrastructure, DevOps, self-hosting"
+      - "Large language models, AI agents, quantization, local inference, open weights models"
+      - "Cybersecurite, vulnerabilites logicielles, materiel informatique, GPU et puces"
+    boost:
+      "llm": 3.0
+      "modele de langage": 3.0
+      "language model": 3.0
+      "intelligence artificielle": 2.0
+      "open source": 2.0
+      "open weights": 2.5
+      "agent": 1.5
+      "transformer": 2.0
+      "fine-tun": 2.0
+      "quantiz": 2.0
+      "inference": 2.0
+      "benchmark": 1.5
+      "python": 1.5
+      "rust": 1.5
+      "release": 1.5
+      "vulnerab": 2.0
+      "self-host": 2.0
+      "ollama": 3.0
+      "gpu": 1.5
+      "dataset": 1.5
+    exclude:
+      - "code promo"
+      - "bon plan"
+      - "french days"
+      - "black friday"
+      - "meilleur prix"
+      - "prix casse"
+      - "soldes"
+      - "sponsorise"
+      - "publi-redactionnel"
+
+  - id: sciences
+    label: "Sciences & recherche"
+    emoji: "\U0001F52C"
+    order: 2
+    min_score: 0.52
+    max_items: 8
+    profile:
+      - "Decouverte scientifique, resultat de recherche, publication dans une revue a comite de lecture"
+      - "Physique fondamentale, quantique, matiere condensee, mathematiques"
+      - "Astronomie, astrophysique, exploration spatiale, missions et telescopes"
+      - "Biologie, genetique, neurosciences, medecine et sante publique"
+      - "Climat, environnement, geologie, paleontologie"
+      - "Scientific discovery, peer-reviewed study, experiment results, new theory"
+    boost:
+      "etude": 1.5
+      "study": 1.5
+      "chercheur": 2.0
+      "researcher": 2.0
+      "decouverte": 2.5
+      "discovery": 2.5
+      "telescope": 2.0
+      "quantique": 2.5
+      "quantum": 2.5
+      "galaxie": 2.0
+      "nasa": 2.0
+      "esa": 2.0
+      "genome": 2.0
+      "neuro": 2.0
+      "climat": 1.5
+      "theorem": 2.5
+      "experiment": 1.5
+      "published": 1.0
+    exclude:
+      - "code promo"
+      - "bon plan"
+      - "french days"
+      - "black friday"
+      - "meilleur prix"
+      - "prix casse"
+      - "soldes"
+      - "aspirateur"
+      - "sponsorise"
+      - "horoscope"
+
+  - id: jeux_video
+    label: "Jeux vidéo - sorties & annonces"
+    emoji: "\U0001F3AE"
+    order: 3
+    min_score: 0.52
+    max_items: 8
+    # Angle demande : les SORTIES de jeux, pas les guides ni les soluces.
+    profile:
+      - "Annonce d'un nouveau jeu video, reveal, trailer de gameplay"
+      - "Date de sortie d'un jeu, lancement, disponibilite sur PC, PlayStation, Xbox, Switch"
+      - "Showcase, conference, presentation d'un editeur ou d'un studio"
+      - "New game announced, release date revealed, launch trailer, out now on Steam"
+      - "Portage, remaster, remake, suite ou extension d'un jeu existant"
+    boost:
+      "date de sortie": 3.5
+      "release date": 3.5
+      "sortira": 3.0
+      "annonce": 3.0
+      "announced": 3.0
+      "announces": 3.0
+      "reveal": 2.5
+      "devoile": 2.5
+      "trailer": 2.0
+      "teaser": 2.0
+      "showcase": 2.5
+      "out now": 3.0
+      "disponible": 2.0
+      "launch": 2.0
+      "lancement": 2.0
+      "nouveau jeu": 3.0
+      "new game": 2.5
+      "remaster": 2.5
+      "remake": 2.5
+      "dlc": 2.0
+      "extension": 2.0
+      "acces anticipe": 2.5
+      "early access": 2.5
+    exclude:
+      - "soluce"
+      - "astuce"
+      - "walkthrough"
+      - "how to"
+      - "comment obtenir"
+      - "comment faire"
+      - "ou trouver"
+      - "where to find"
+      - "tier list"
+      - "best settings"
+      - "guide complet"
+      - "wordle"
+      - "quordle"
+      - "nyt connections"
+      - "code promo"
+      - "bon plan"
+      - "meilleur prix"
+      - "black friday"
+
+  - id: manga_anime
+    label: "Manga & anime - sorties & annonces"
+    emoji: "\U0001F4DA"
+    order: 4
+    min_score: 0.52
+    max_items: 8
+    # Angle demande : nouvelles sorties et annonces, pas les critiques.
+    profile:
+      - "Annonce d'un nouvel anime, adaptation en serie animee d'un manga"
+      - "Date de diffusion, nouvelle saison, premiere, simulcast, streaming"
+      - "Sortie d'un nouveau manga, nouvelle licence, publication en France"
+      - "New anime announced, manga gets anime adaptation, season 2 confirmed, premiere date"
+      - "Trailer, visuel, casting, staff et studio d'animation d'une nouvelle serie"
+      - "Film d'animation japonais, long metrage, sortie au cinema"
+    boost:
+      "annonce": 3.0
+      "announced": 3.0
+      "announces": 3.0
+      "reveals": 2.5
+      "devoile": 2.5
+      "adaptation": 3.0
+      "anime adaptation": 3.5
+      "nouvelle saison": 3.0
+      "season 2": 2.5
+      "season 3": 2.5
+      "saison": 2.0
+      "date de sortie": 3.0
+      "release date": 3.0
+      "premiere": 2.5
+      "diffusion": 2.0
+      "simulcast": 2.5
+      "trailer": 2.0
+      "teaser": 2.0
+      "visual": 1.5
+      "nouveau manga": 3.0
+      "new manga": 2.5
+      "licence": 2.0
+      "crunchyroll": 1.5
+    exclude:
+      - "answerman"
+      - "this week in anime"
+      - "review"
+      - "critique"
+      - "recommendation"
+      - "recommandation"
+      - "quel anime regarder"
+      - "top 10"
+      - "classement des"
+      - "code promo"
+      - "bon plan"
+
+  - id: golf
+    label: "Golf"
+    emoji: "⛳"
+    order: 5
+    min_score: 0.50
+    max_items: 6
+    profile:
+      - "Tournoi de golf professionnel, PGA Tour, DP World Tour, LIV Golf, tournoi majeur"
+      - "Ryder Cup, Solheim Cup, competition par equipes, classement mondial"
+      - "Resultats, performance d'un joueur, carte de score, victoire sur un tournoi"
+      - "Materiel de golf : drivers, fers, putters, balles, tests et nouveautes"
+      - "Technique de golf, swing, petit jeu, putting, conseils de jeu"
+      - "Parcours de golf, architecture de parcours, green, fairway, bunker"
+      - "Golf tournament results, leaderboard, world ranking, new clubs released"
+    boost:
+      "pga": 3.0
+      "dp world tour": 3.0
+      "liv golf": 2.5
+      "ryder cup": 3.0
+      "solheim": 2.5
+      "masters": 2.0
+      "open championship": 2.5
+      "tournoi": 2.0
+      "tournament": 2.0
+      "leaderboard": 2.5
+      "swing": 2.5
+      "putter": 2.5
+      "driver": 2.0
+      "irons": 2.0
+      "wedge": 2.0
+      "birdie": 2.0
+      "eagle": 1.5
+      "handicap": 2.0
+      "parcours": 1.5
+      "mcilroy": 2.0
+      "scheffler": 2.0
+    exclude:
+      - "best bets"
+      - "betting odds"
+      - "odds to win"
+      - "dfs picks"
+      - "fantasy picks"
+      - "prop bets"
+      - "parlay"
+      - "code promo"
+      - "bon plan"
+      - "travel deal"

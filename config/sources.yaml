@@ -1,0 +1,119 @@
+# ============================================================
+#  NewsBot - sources surveillees
+#  Ajouter une source = ajouter un bloc ici. Aucun code a toucher.
+#
+#  type: rss     -> url du flux
+#        reddit  -> subreddit (le flux .rss public, sans API)
+#        arxiv   -> arxiv_category (ex: cs.AI, astro-ph.GA)
+#  category : id defini dans interests.yaml
+#  weight   : confiance / qualite de la source, 0.0 a 1.0
+#  enabled  : false pour desactiver sans supprimer
+#
+#  Tous les flux ci-dessous ont ete testes et repondaient
+#  correctement au moment de la mise en place.
+# ============================================================
+
+defaults:
+  enabled: true
+  weight: 0.6
+
+sources:
+
+  # ---------------- Tech, IA & dev ----------------
+  - {id: hackernews,    name: "Hacker News (100+ pts)", type: rss, category: tech_ia, weight: 0.95, url: "https://hnrss.org/frontpage?points=100"}
+  - {id: simonwillison, name: "Simon Willison",         type: rss, category: tech_ia, weight: 0.95, url: "https://simonwillison.net/atom/everything/"}
+  - {id: hf_blog,       name: "Hugging Face Blog",      type: rss, category: tech_ia, weight: 0.9,  url: "https://huggingface.co/blog/feed.xml"}
+  - {id: openai_news,   name: "OpenAI News",            type: rss, category: tech_ia, weight: 0.85, url: "https://openai.com/news/rss.xml"}
+  - {id: deepmind,      name: "Google DeepMind",        type: rss, category: tech_ia, weight: 0.85, url: "https://deepmind.google/blog/rss.xml"}
+  - {id: arstechnica,   name: "Ars Technica",           type: rss, category: tech_ia, weight: 0.8,  url: "https://feeds.arstechnica.com/arstechnica/index"}
+  - {id: theverge,      name: "The Verge",              type: rss, category: tech_ia, weight: 0.7,  url: "https://www.theverge.com/rss/index.xml"}
+  - {id: mit_tr,        name: "MIT Technology Review",  type: rss, category: tech_ia, weight: 0.8,  url: "https://www.technologyreview.com/feed/"}
+  - {id: github_blog,   name: "GitHub Blog",            type: rss, category: tech_ia, weight: 0.7,  url: "https://github.blog/feed/"}
+  - {id: infoq,         name: "InfoQ",                  type: rss, category: tech_ia, weight: 0.7,  url: "https://feed.infoq.com/"}
+  - {id: lobsters,      name: "Lobsters",               type: rss, category: tech_ia, weight: 0.75, url: "https://lobste.rs/rss"}
+  - {id: nextink,       name: "Next.ink (FR)",          type: rss, category: tech_ia, weight: 0.8,  url: "https://next.ink/feed/"}
+  - {id: korben,        name: "Korben (FR)",            type: rss, category: tech_ia, weight: 0.6,  url: "https://korben.info/feed"}
+  - {id: lmi,           name: "Le Monde Informatique",  type: rss, category: tech_ia, weight: 0.6,  url: "https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml"}
+  - {id: lebigdata,     name: "Le Big Data (FR)",       type: rss, category: tech_ia, weight: 0.45, url: "https://www.lebigdata.fr/feed"}
+
+  - {id: r_localllama,  name: "r/LocalLLaMA",      type: reddit, category: tech_ia, weight: 0.9,  subreddit: LocalLLaMA}
+  - {id: r_ml,          name: "r/MachineLearning", type: reddit, category: tech_ia, weight: 0.85, subreddit: MachineLearning}
+  - {id: r_programming, name: "r/programming",     type: reddit, category: tech_ia, weight: 0.7,  subreddit: programming}
+  - {id: r_selfhosted,  name: "r/selfhosted",      type: reddit, category: tech_ia, weight: 0.6,  subreddit: selfhosted}
+
+  # arXiv est un robinet de preprints : 1 seul article par flux et par
+  # digest, sinon la categorie entiere y passe. Monte max_per_digest
+  # si tu veux davantage de recherche.
+  - {id: ax_cs_ai,      name: "arXiv cs.AI",  type: arxiv, category: tech_ia, weight: 0.8, arxiv_category: "cs.AI", max_per_digest: 1}
+  - {id: ax_cs_lg,      name: "arXiv cs.LG",  type: arxiv, category: tech_ia, weight: 0.8, arxiv_category: "cs.LG", max_per_digest: 1}
+  - {id: ax_cs_cl,      name: "arXiv cs.CL",  type: arxiv, category: tech_ia, weight: 0.8, arxiv_category: "cs.CL", max_per_digest: 1}
+  - {id: ax_stat_ml,    name: "arXiv stat.ML", type: arxiv, category: tech_ia, weight: 0.7, arxiv_category: "stat.ML", enabled: false, max_per_digest: 1}
+
+  # ---------------- Sciences & recherche ----------------
+  - {id: quanta,        name: "Quanta Magazine",       type: rss, category: sciences, weight: 1.0,  url: "https://www.quantamagazine.org/feed/"}
+  - {id: nature,        name: "Nature",                type: rss, category: sciences, weight: 0.9,  url: "https://www.nature.com/nature.rss"}
+  - {id: newscientist,  name: "New Scientist",         type: rss, category: sciences, weight: 0.75, url: "https://www.newscientist.com/feed/home/"}
+  - {id: sciencedaily,  name: "Science Daily",         type: rss, category: sciences, weight: 0.6,  url: "https://www.sciencedaily.com/rss/top/science.xml"}
+  - {id: physorg,       name: "Phys.org",              type: rss, category: sciences, weight: 0.6,  url: "https://phys.org/rss-feed/"}
+  - {id: sciencealert,  name: "ScienceAlert",          type: rss, category: sciences, weight: 0.5,  url: "https://www.sciencealert.com/rss"}
+  - {id: esa_science,   name: "ESA Space Science",     type: rss, category: sciences, weight: 0.85, url: "https://www.esa.int/rssfeed/Our_Activities/Space_Science"}
+  - {id: cnrs,          name: "CNRS Le Journal (FR)",  type: rss, category: sciences, weight: 0.85, url: "https://lejournal.cnrs.fr/rss"}
+  - {id: pourlascience, name: "Pour la Science (FR)",  type: rss, category: sciences, weight: 0.85, url: "https://www.pourlascience.fr/rss.xml"}
+  - {id: sciencesavenir,name: "Sciences et Avenir",    type: rss, category: sciences, weight: 0.7,  url: "https://www.sciencesetavenir.fr/rss.xml"}
+  - {id: futura,        name: "Futura Sciences (FR)",  type: rss, category: sciences, weight: 0.5,  url: "https://www.futura-sciences.com/rss/actualites.xml"}
+
+  - {id: r_science,     name: "r/science", type: reddit, category: sciences, weight: 0.7, subreddit: science}
+  - {id: r_space,       name: "r/space",   type: reddit, category: sciences, weight: 0.7, subreddit: space}
+  - {id: r_physics,     name: "r/Physics", type: reddit, category: sciences, weight: 0.7, subreddit: Physics}
+
+  - {id: ax_astro,      name: "arXiv astro-ph.GA", type: arxiv, category: sciences, weight: 0.7, arxiv_category: "astro-ph.GA", max_per_digest: 1}
+  - {id: ax_qbio,       name: "arXiv q-bio",       type: arxiv, category: sciences, weight: 0.7, arxiv_category: "q-bio", max_per_digest: 1}
+  - {id: ax_condmat,    name: "arXiv cond-mat",    type: arxiv, category: sciences, weight: 0.6, arxiv_category: "cond-mat", enabled: false, max_per_digest: 1}
+
+  # ---------------- Jeux video (sorties & annonces) ----------------
+  - {id: gematsu,       name: "Gematsu",              type: rss, category: jeux_video, weight: 0.95, url: "https://www.gematsu.com/feed"}
+  - {id: vgc,           name: "Video Games Chronicle",type: rss, category: jeux_video, weight: 0.9,  url: "https://www.videogameschronicle.com/feed/"}
+  - {id: eurogamer,     name: "Eurogamer",            type: rss, category: jeux_video, weight: 0.8,  url: "https://www.eurogamer.net/feed"}
+  - {id: rps,           name: "Rock Paper Shotgun",   type: rss, category: jeux_video, weight: 0.75, url: "https://www.rockpapershotgun.com/feed"}
+  - {id: ign,           name: "IGN",                  type: rss, category: jeux_video, weight: 0.65, url: "https://feeds.ign.com/ign/games-all"}
+  - {id: pcgamer,       name: "PC Gamer",             type: rss, category: jeux_video, weight: 0.6,  url: "https://www.pcgamer.com/rss/"}
+  - {id: gamesradar,    name: "GamesRadar",           type: rss, category: jeux_video, weight: 0.55, url: "https://www.gamesradar.com/feeds.xml"}
+  - {id: polygon,       name: "Polygon",              type: rss, category: jeux_video, weight: 0.6,  url: "https://www.polygon.com/rss/index.xml"}
+  - {id: nintendolife,  name: "Nintendo Life",        type: rss, category: jeux_video, weight: 0.6,  url: "https://www.nintendolife.com/feeds/latest"}
+  - {id: pushsquare,    name: "Push Square (PS)",     type: rss, category: jeux_video, weight: 0.6,  url: "https://www.pushsquare.com/feeds/latest"}
+  - {id: steam_news,    name: "Steam News",           type: rss, category: jeux_video, weight: 0.6,  url: "https://store.steampowered.com/feeds/news.xml"}
+  - {id: gamekult,      name: "Gamekult (FR)",        type: rss, category: jeux_video, weight: 0.8,  url: "https://www.gamekult.com/feed.xml"}
+  - {id: canardpc,      name: "Canard PC (FR)",       type: rss, category: jeux_video, weight: 0.75, url: "https://www.canardpc.com/feed/"}
+  - {id: jvc,           name: "Jeuxvideo.com (FR)",   type: rss, category: jeux_video, weight: 0.5,  url: "https://www.jeuxvideo.com/rss/rss.xml"}
+  - {id: nofrag,        name: "NoFrag (FR)",          type: rss, category: jeux_video, weight: 0.55, url: "https://nofrag.com/feed/"}
+
+  - {id: r_games,       name: "r/Games",                 type: reddit, category: jeux_video, weight: 0.8, subreddit: Games}
+  - {id: r_leaks,       name: "r/GamingLeaksAndRumours", type: reddit, category: jeux_video, weight: 0.5, subreddit: GamingLeaksAndRumours}
+
+  # ---------------- Manga & anime (sorties & annonces) ----------------
+  - {id: ann,           name: "Anime News Network",   type: rss, category: manga_anime, weight: 0.95, url: "https://www.animenewsnetwork.com/news/rss.xml"}
+  - {id: mal_news,      name: "MyAnimeList News",     type: rss, category: manga_anime, weight: 0.85, url: "https://myanimelist.net/rss/news.xml"}
+  # Anime Corner couvre presque exactement les memes annonces qu'ANN, mais
+  # avec une redaction assez differente pour que la dedup semantique ne les
+  # rapproche pas (cosinus mesure : 0.60-0.79, sous le seuil de reprise).
+  # Resultat : la meme annonce apparaissait deux fois. Desactive par defaut.
+  - {id: animecorner,   name: "Anime Corner",         type: rss, category: manga_anime, weight: 0.7,  url: "https://animecorner.me/feed/", enabled: false}
+  - {id: adalanews,     name: "Adala News (FR)",      type: rss, category: manga_anime, weight: 0.85, url: "https://adala-news.fr/feed/"}
+  - {id: journaldujapon,name: "Journal du Japon (FR)",type: rss, category: manga_anime, weight: 0.6,  url: "https://www.journaldujapon.com/feed/"}
+
+  - {id: r_anime,       name: "r/anime", type: reddit, category: manga_anime, weight: 0.7, subreddit: anime}
+  - {id: r_manga,       name: "r/manga", type: reddit, category: manga_anime, weight: 0.7, subreddit: manga}
+
+  # ---------------- Golf ----------------
+  - {id: golfcom,       name: "Golf.com",             type: rss, category: golf, weight: 0.8,  url: "https://golf.com/feed/"}
+  - {id: golfmonthly,   name: "Golf Monthly",         type: rss, category: golf, weight: 0.8,  url: "https://www.golfmonthly.com/feeds.xml"}
+  - {id: golfwrx,       name: "GolfWRX (materiel)",   type: rss, category: golf, weight: 0.8,  url: "https://www.golfwrx.com/feed/"}
+  - {id: bunkered,      name: "Bunkered",             type: rss, category: golf, weight: 0.7,  url: "https://www.bunkered.co.uk/feed"}
+  - {id: nationalclub,  name: "National Club Golfer", type: rss, category: golf, weight: 0.6,  url: "https://www.nationalclubgolfer.com/feed/"}
+  - {id: golfplanete,   name: "Golf Planete (FR)",    type: rss, category: golf, weight: 0.9,  url: "https://www.golfplanete.com/feed/"}
+  - {id: figarogolf,    name: "Le Figaro Golf (FR)",  type: rss, category: golf, weight: 0.65, url: "https://www.lefigaro.fr/rss/figaro_golf.xml"}
+
+  # r/golf est un sub de discussion (parties du week-end, photos de parcours,
+  # demandes de partenaires) : tres peu d'actualite reelle. Desactive par
+  # defaut ; passe enabled a true si tu veux aussi l'ambiance du sub.
+  - {id: r_golf,        name: "r/golf", type: reddit, category: golf, weight: 0.5, subreddit: golf, enabled: false}

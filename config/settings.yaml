@@ -1,0 +1,151 @@
+# ============================================================
+#  NewsBot — parametres d'execution
+#  Rien de secret ici : les identifiants mail viennent des
+#  variables d'environnement nommees plus bas.
+# ============================================================
+
+paths:
+  data_dir: data
+  digests_dir: data/digests
+  database: data/newsbot.db
+  log_file: data/newsbot.log
+
+fetch:
+  max_age_days: 2           # on ignore tout item publie avant ca
+  per_source_limit: 40      # nb max d'items lus par source et par run
+  timeout_seconds: 25
+  parallel_workers: 8       # pour les flux RSS / arXiv classiques
+  retries: 2
+  # Sources tombees en erreur reseau (coupure Wi-Fi, DNS...) : nouvel
+  # essai groupe apres ce delai, avant de passer a Reddit.
+  retry_pass_delay_seconds: 30
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) NewsBot/1.0 (digest personnel)"
+  reddit:                   # Reddit rate-limite par IP : on y va doucement
+    sequential: true
+    delay_seconds: 8        # pause entre deux subreddits
+    max_retries: 2
+    backoff_seconds: 20
+    # Coupe-circuit : un 429 vise l'IP, pas un subreddit. Apres 2 echecs
+    # consecutifs, ou 180 s passees sur Reddit, on arrete d'insister et on
+    # sert les subreddits restants depuis le cache. Sans ca, la collecte
+    # Reddit peut passer de 90 s a plus de 8 minutes pour zero article.
+    max_consecutive_failures: 2
+    budget_seconds: 180
+    host: "www.reddit.com"  # bascule possible : "old.reddit.com"
+
+scoring:
+  weights:                  # somme = 1.0
+    embedding: 0.45
+    keywords: 0.35
+    source: 0.10
+    freshness: 0.10
+  # Bornes calibrees sur un echantillon reel de ~1400 paires article/profil
+  # vectorisees avec bge-m3 : les articles pertinents ont un cosinus median
+  # de 0.53, le bruit de 0.39. En dessous de 0.42 -> 0, au-dessus de 0.60 -> 1.
+  # A re-mesurer si tu changes de modele d'embeddings.
+  embedding_floor: 0.42
+  embedding_ceiling: 0.60
+  keyword_saturation: 3.0   # plus bas = un seul mot-cle suffit a faire monter
+  cross_category: true      # un item peut migrer vers une autre categorie
+  home_category_bonus: 0.05 # avantage a la categorie declaree par la source
+  # Une categorie etrangere ne peut recuperer un article que si l'embedding
+  # la soutient ET qu'elle prend cette marge sur le score total. Empeche
+  # qu'un mot generique ("annonce", "date de sortie") fasse deriver un
+  # article de golf vers les jeux video.
+  cross_category_margin: 0.05
+  default_min_score: 0.50   # surchargeable par categorie dans interests.yaml
+
+dedup:
+  # Voir le commentaire dans newsbot/dedup.py : ces valeurs sont mesurees,
+  # pas devinees. Deux articles differents d'un MEME site sur un meme sujet
+  # atteignent 0.88 de cosinus ; entre sites differents, au-dela de 0.84
+  # c'est la meme actu reprise.
+  same_source_jaccard: 0.88      # meme site : titre quasi identique exige
+  cross_source_jaccard: 0.75     # sites differents : titres tres proches
+  cross_source_embedding: 0.83   # sites differents : meme actu reprise
+  history_jaccard: 0.85          # contre les digests des jours precedents
+  lookback_days: 10              # profondeur de l'historique consulte
+  embedding_cache_days: 30       # purge des vecteurs plus anciens
+
+llm:
+  enabled: true
+  provider: ollama
+  base_url: "http://localhost:11434"
+  model: "qwen2.5:7b"       # 4.7 Go, tient en VRAM sur la RTX 4080 12 Go
+  embed_model: "bge-m3"     # embeddings multilingues FR/EN
+  # Taille de lot pour la vectorisation. Mesure sur RTX 4080 Laptop :
+  # lots de 16 -> 159 s pour 1100 articles, lots de 128 -> 61 s.
+  # A baisser si le GPU est plus petit ou si les requetes expirent.
+  embed_batch_size: 128
+  temperature: 0.2
+  num_predict: 260
+  num_ctx: 4096
+  timeout_seconds: 120
+  keep_alive: "10m"         # garde le modele charge entre 2 items
+  max_input_chars: 3000
+  max_concurrent: 2
+  fallback_to_extractive: true   # si Ollama est injoignable
+
+digest:
+  max_items_total: 40
+  max_items_per_category: 10
+  # Nombre max d'items qu'UNE source peut placer dans un digest. Garantit
+  # la diversite : sans ce plafond, arXiv occupait 10 des 12 places de
+  # "Tech & IA". Surchargeable source par source (max_per_digest).
+  max_items_per_source: 3
+  min_items_to_send: 3      # en dessous, pas d'envoi mail
+  title: "Veille du {date}"
+  write_markdown: true
+  open_in_browser: false
+
+# ------------------------------------------------------------
+#  Frequence d'envoi
+#  Modifiable depuis l'interface web (Reglages), qui ecrit dans
+#  config/overrides.json. Les valeurs ci-dessous sont les defauts.
+#
+#  La collecte a lieu TOUS les jours a `hour` (une page par jour
+#  dans l'interface). Seul l'envoi du mail suit la frequence ; un
+#  mail contient les meilleurs articles depuis le mail precedent.
+# ------------------------------------------------------------
+delivery:
+  frequency: daily        # daily | every_2_days | every_3_days | weekly | never
+  hour: "20:00"           # heure de collecte (et d'envoi les jours prevus)
+  weekday: sunday         # jour d'envoi si weekly, et jour du bilan hebdomadaire
+  weekly_recap: true      # bilan de la semaine en plus (ignore si weekly)
+
+# ------------------------------------------------------------
+#  Interface web
+#  Ecoute en local uniquement ; l'acces distant passe par
+#  `tailscale serve` (HTTPS, reserve au tailnet).
+# ------------------------------------------------------------
+web:
+  host: 127.0.0.1
+  port: 8800
+  public_url: "https://mon-pc.tailnet-xxxx.ts.net:8800"
+
+# ------------------------------------------------------------
+#  Digest hebdomadaire (dimanche soir)
+#  Il ne recollecte rien et n'appelle pas le LLM : il reprend les
+#  meilleurs items deja retenus et resumes dans la semaine.
+# ------------------------------------------------------------
+weekly:
+  lookback_days: 7
+  max_items_total: 25
+  max_items_per_category: 6
+  max_items_per_source: 2
+  subject: "Bilan de la semaine — {n} items"
+
+mail:
+  enabled: true
+  # --- expediteur : Gmail (mot de passe d'application) ---
+  from_env_address: NOVA_EMAIL2_ADDRESS
+  from_env_password: NOVA_EMAIL2_PASSWORD
+  from_name: "NewsBot"
+  smtp_host: smtp.gmail.com
+  smtp_port: 465
+  smtp_ssl: true            # true = SSL direct (465), false = STARTTLS (587)
+  # --- destinataire : ta boite principale ---
+  to_env_address: NOVA_EMAIL_ADDRESS
+  to: null                  # ou une adresse en dur, prioritaire sur to_env_address
+  subject: "Veille du {date} — {n} items"
+  attach_html: false        # true = joint aussi le .html en piece jointe
